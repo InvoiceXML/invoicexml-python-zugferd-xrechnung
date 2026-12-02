@@ -14,6 +14,7 @@ Small scripts, one per common task. Each one is a complete `main.py` you can rea
 | [transform_to_zugferd](transform_to_zugferd/main.py) | Turn an ordinary PDF invoice into a ZUGFeRD invoice. AI reads the PDF, so a person checks the result. |
 | [parse_pdf_invoice](parse_pdf_invoice/main.py) | Read an ordinary PDF invoice, typed, scanned or photographed, into the invoice model with AI, and see how sure the read was per area. |
 | [extract_json_and_attachments](extract_json_and_attachments/main.py) | Read a received ZUGFeRD invoice as a typed `InvoiceDocument` and save its embedded attachments as a ZIP. |
+| [detect_file_type](detect_file_type/main.py) | Tell what any file is with `extract_meta`, such as an attachment from your inbound mailbox, and validate it with the matching method when it is an e-invoice. |
 
 ## Run an example
 
@@ -31,4 +32,4 @@ The examples use the library source in this repository, so they always match the
 pip install invoicexml-zugferd-xrechnung
 ```
 
-Get an API key with the **30-day free trial: 100 credits, no credit card required** at [www.invoicexml.com/account/signup](https://www.invoicexml.com/account/signup). The calls use credits from your account, so run the examples with test data.
+Get an API key with a **free trial, no credit card required** at [www.invoicexml.com/account/signup](https://www.invoicexml.com/account/signup). The calls use credits from your account, so run the examples with test data.

@@ -77,11 +77,24 @@ def attachments(stub: StubTransport) -> StubTransport:
     return stub.respond(200, ZIP, "application/zip")
 
 
+def meta(file_type: str, validate_with: str | None = None) -> Respond:
+    def respond(stub: StubTransport) -> StubTransport:
+        e_invoice = validate_with is not None
+        return stub.respond_json(200, {"type": file_type, "isEInvoice": e_invoice,
+                                       "syntax": "cii" if e_invoice else None,
+                                       "profile": "en16931" if e_invoice else None,
+                                       "customizationId": "urn:cen.eu:en16931:2017" if e_invoice else None,
+                                       "validateWith": validate_with, "hasAttachments": False})
+    return respond
+
+
 # The calls each example makes on the happy path, in order, with the response each one gets.
 CALLS: dict[str, list[tuple[str, Respond]]] = {
     "convert_ubl_to_zugferd": [("/v1/convert/ubl/to/zugferd", pdf)],
     "create_cii_and_embed": [("/v1/create/cii", xml), ("/v1/embed/zugferd", pdf)],
     "create_zugferd_with_own_pdf": [("/v1/create/zugferd", pdf)],
+    "detect_file_type": [("/v1/extract/meta", meta("hybrid-pdf", "/v1/validate/zugferd")),
+                         ("/v1/validate/zugferd", valid)],
     "email_embedded_zugferd": [("/v1/create/cii", xml), ("/v1/embed/zugferd/email", sent)],
     "email_zugferd": [("/v1/create/zugferd/email", sent)],
     "extract_json_and_attachments": [("/v1/extract/json", extracted), ("/v1/extract/attachments", attachments)],
@@ -168,7 +181,7 @@ def run(path: Path, stub: StubTransport, tmp_path: Path, monkeypatch, capsys, *,
 
 
 def test_every_example_is_found():
-    assert len(EXAMPLES) == 10
+    assert len(EXAMPLES) == 11
     assert sorted(CALLS) == [name(path) for path in EXAMPLES]
 
 
@@ -237,3 +250,22 @@ def test_parse_example_prints_a_dash_for_a_missing_overall_score(stub, tmp_path,
     out = run(path, stub, tmp_path, monkeypatch, capsys)
 
     assert "Confidence overall: -\n" in out
+
+
+@pytest.mark.parametrize(("respond", "routes", "printed"), [
+    pytest.param(meta("xml", "/v1/validate/xrechnung"), ["/v1/extract/meta", "/v1/validate/xrechnung"],
+                 "Verdict: ", id="xrechnung"),
+    pytest.param(meta("pdf"), ["/v1/extract/meta"], "not an e-invoice", id="no-e-invoice"),
+    pytest.param(meta("xml", "/v1/validate/ubl"), ["/v1/extract/meta"],
+                 "Validate this file with /v1/validate/ubl.", id="unwrapped-route"),
+])
+def test_detect_example_follows_the_answer(respond: Respond, routes: list[str], printed: str, stub, tmp_path,
+                                           monkeypatch, capsys):
+    path = next(path for path in EXAMPLES if name(path) == "detect_file_type")
+    respond(stub)
+    valid(stub)
+
+    out = run(path, stub, tmp_path, monkeypatch, capsys)
+
+    assert printed in out
+    assert [request.url.removeprefix(BASE_URL) for request in stub.requests] == routes
