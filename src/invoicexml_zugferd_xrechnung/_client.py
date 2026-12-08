@@ -127,12 +127,13 @@ class ZugferdXRechnungClient:
         """Create a plain UN/CEFACT CII invoice XML, without a PDF.
 
         The XML declares the EN 16931 profile, so :meth:`embed_zugferd` takes it as is
-        to turn your own PDF into a ZUGFeRD invoice. Totals and the VAT breakdown are
-        calculated from the lines when omitted.
+        to turn your own PDF into a ZUGFeRD invoice. ``options.schema`` sets the schema
+        it is validated against, generic UN/CEFACT CII D16B when omitted. Totals and
+        the VAT breakdown are calculated from the lines when omitted.
 
         :param invoice: The invoice, as a model or a dict in the API's JSON shape.
-        :param options: The ``language`` of default texts such as the payment terms.
-            The PDF settings are ignored.
+        :param options: The ``schema``, and the ``language`` of default texts such as the
+            payment terms. The PDF settings are ignored.
         :returns: The XML document.
         :raises InvoiceValidationError: The invoice violates the rule set.
         """

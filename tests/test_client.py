@@ -10,6 +10,7 @@ import pytest
 from conftest import fixture, sample_invoice
 from invoicexml_zugferd_xrechnung import (
     AuthenticationError,
+    CiiSchema,
     EmailMessage,
     EmailSendResult,
     ErrorCode,
@@ -156,6 +157,15 @@ def test_create_cii_sends_the_language(client, stub):
     client.create_cii(sample_invoice(), InvoiceOptions(language=PdfLanguage.DE))
 
     assert json.loads(stub.last.body)["options"] == {"language": "DE"}
+
+
+def test_create_cii_sends_schema(client, stub):
+    stub.respond(200, XML, "application/xml")
+
+    client.create_cii(sample_invoice(), InvoiceOptions(schema=CiiSchema.ZUGFERD))
+
+    assert stub.last.url.endswith("/v1/create/cii")
+    assert json.loads(stub.last.body)["options"] == {"schema": "zugferd"}
 
 
 def test_create_ubl_sends_profile_and_language(client, stub):

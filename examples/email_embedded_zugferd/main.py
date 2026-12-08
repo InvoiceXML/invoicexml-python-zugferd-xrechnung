@@ -16,6 +16,7 @@ from decimal import Decimal
 from invoicexml_zugferd_xrechnung import (
     BuyerParty,
     BuyerPostalAddress,
+    CiiSchema,
     EmailMessage,
     ErrorCode,
     FileUpload,
@@ -84,8 +85,9 @@ def main() -> None:
     )
 
     try:
-        # 1. Build the CII XML from the invoice data. Language words the default texts, such as the payment terms.
-        cii = client.create_cii(invoice, InvoiceOptions(language=PdfLanguage.DE))
+        # 1. Build the CII XML from the invoice data. The schema validates it against the ZUGFeRD profile schema, and the
+        #    language words the default texts, such as the payment terms.
+        cii = client.create_cii(invoice, InvoiceOptions(schema=CiiSchema.ZUGFERD, language=PdfLanguage.DE))
 
         # 2. Embed the XML into your PDF and email the ZUGFeRD invoice. Both are validated before anything is sent.
         sent = client.email_embedded_zugferd(pdf, FileUpload.xml(cii), email)

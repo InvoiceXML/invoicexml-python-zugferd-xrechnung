@@ -52,6 +52,17 @@ class XRechnungSyntax(str, enum.Enum):
     """UN/CEFACT Cross Industry Invoice."""
 
 
+class CiiSchema(str, enum.Enum):
+    """Schema the CII of ``create_cii`` is validated against."""
+
+    D16B = "d16b"
+    """Generic UN/CEFACT CII D16B schema (the default)."""
+    ZUGFERD = "zugferd"
+    """ZUGFeRD profile schema."""
+    FACTURX = "facturx"
+    """Factur-X profile schema."""
+
+
 class VatCategoryCode:
     """UNTDID 5305 VAT category codes used by EN 16931."""
 
@@ -527,6 +538,10 @@ class PaymentDetails(Model):
     """Payment service provider identifier. BIC of the payee's payment service provider."""
     mandate_reference: str | None = None
     """Mandate reference identifier."""
+    creditor_identifier: str | None = None
+    """SEPA creditor identifier of the seller, for SEPA direct debit (payment means code 59), for example ``"DE98ZZZ09999999999"``."""
+    debited_account_identifier: str | None = None
+    """IBAN of the buyer's account to be debited by direct debit, for example ``"DE02120300000000202051"``."""
     payment_terms: str | None = None
     """Payment terms."""
 
@@ -538,6 +553,8 @@ class PaymentDetails(Model):
         FieldSpec("payment_account_name", "paymentAccountName", "str"),
         FieldSpec("bic", "bic", "str"),
         FieldSpec("mandate_reference", "mandateReference", "str"),
+        FieldSpec("creditor_identifier", "creditorIdentifier", "str"),
+        FieldSpec("debited_account_identifier", "debitedAccountIdentifier", "str"),
         FieldSpec("payment_terms", "paymentTerms", "str"),
     )
 
@@ -1013,6 +1030,8 @@ class InvoiceOptions(Model):
     """UBL profile of ``create_ubl``: picks the CustomizationID the XML declares and the rule set the invoice is validated against. ``UblProfile.PEPPOL_BIS_3`` when omitted. Ignored by the other create methods."""
     syntax: XRechnungSyntax | str | None = None
     """XML syntax produced by ``create_xrechnung``: UBL 2.1 (the default) or UN/CEFACT CII. Both declare the same specification identifier and pass the same BR-DE rule set. Ignored by the other create methods."""
+    schema: CiiSchema | str | None = None
+    """Schema the produced CII is validated against. ``CiiSchema.D16B`` (the default) uses the generic UN/CEFACT CII D16B schema. ``CiiSchema.ZUGFERD`` or ``CiiSchema.FACTURX`` uses the ZUGFeRD / Factur-X schema of the profile declared in ``specification_id``, as ``create_zugferd`` does. Ignored by the other create methods."""
     language: PdfLanguage | str | None = None
     """Language of the rendered PDF template of ``create_zugferd`` and of the default texts written into the XML when the invoice leaves them empty, such as the payment terms. English when omitted."""
     brand_color: str | None = None
@@ -1027,6 +1046,7 @@ class InvoiceOptions(Model):
     _FIELDS: ClassVar[tuple[FieldSpec, ...]] = (
         FieldSpec("profile", "profile", ("enum", "UblProfile")),
         FieldSpec("syntax", "syntax", ("enum", "XRechnungSyntax")),
+        FieldSpec("schema", "schema", ("enum", "CiiSchema")),
         FieldSpec("language", "language", ("enum", "PdfLanguage")),
         FieldSpec("brand_color", "brandColor", "str"),
         FieldSpec("pdf_url", "pdfUrl", "str"),
@@ -1061,6 +1081,7 @@ __all__ = [
     "BuyerLegalRegistration",
     "BuyerParty",
     "BuyerPostalAddress",
+    "CiiSchema",
     "CreateInvoiceRequest",
     "DeliveryInformation",
     "DeliveryPostalAddress",

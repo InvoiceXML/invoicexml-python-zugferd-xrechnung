@@ -23,6 +23,16 @@
       "doc": "XML syntax of an XRechnung created by ``create_xrechnung``.",
       "values": { "UBL": "ubl", "CII": "cii" },
       "valueDocs": { "UBL": "UBL 2.1, the default.", "CII": "UN/CEFACT Cross Industry Invoice." }
+    },
+    "InvoiceOptions.schema": {
+      "type": "CiiSchema",
+      "doc": "Schema the CII of ``create_cii`` is validated against.",
+      "values": { "D16B": "d16b", "ZUGFERD": "zugferd", "FACTURX": "facturx" },
+      "valueDocs": {
+        "D16B": "Generic UN/CEFACT CII D16B schema (the default).",
+        "ZUGFERD": "ZUGFeRD profile schema.",
+        "FACTURX": "Factur-X profile schema."
+      }
     }
   },
   "propertyDocs": {
@@ -30,6 +40,7 @@
     "CreateInvoiceRequest.options": "Optional rendering and processing settings. Defaults apply when omitted.",
     "InvoiceOptions.profile": "UBL profile of ``create_ubl``: picks the CustomizationID the XML declares and the rule set the invoice is validated against. ``UblProfile.PEPPOL_BIS_3`` when omitted. Ignored by the other create methods.",
     "InvoiceOptions.syntax": "XML syntax produced by ``create_xrechnung``: UBL 2.1 (the default) or UN/CEFACT CII. Both declare the same specification identifier and pass the same BR-DE rule set. Ignored by the other create methods.",
+    "InvoiceOptions.schema": "Schema the produced CII is validated against. ``CiiSchema.D16B`` (the default) uses the generic UN/CEFACT CII D16B schema. ``CiiSchema.ZUGFERD`` or ``CiiSchema.FACTURX`` uses the ZUGFeRD / Factur-X schema of the profile declared in ``specification_id``, as ``create_zugferd`` does. Ignored by the other create methods.",
     "InvoiceOptions.language": "Language of the rendered PDF template of ``create_zugferd`` and of the default texts written into the XML when the invoice leaves them empty, such as the payment terms. English when omitted.",
     "InvoiceOptions.brandColor": "Primary brand colour in ``#RRGGBB`` form, applied to headings and accent backgrounds of the rendered PDF template. Body text is never recoloured.",
     "InvoiceOptions.pdfUrl": "Public http(s) URL of your own PDF to use as the visual layer of ``create_zugferd``. The generated XML is embedded into that PDF instead of the rendered template, so ``language``, ``brand_color``, ``logo_url`` and ``include_advanced_properties`` are ignored. Ignored by the XML create methods.",

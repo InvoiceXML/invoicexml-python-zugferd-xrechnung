@@ -94,11 +94,11 @@ pdf = client.create_zugferd(invoice, InvoiceOptions(language=PdfLanguage.DE, log
 To keep the PDF your own system prints, create the CII XML from the same invoice object and embed it into that PDF. The XML declares the EN 16931 profile, so `embed_zugferd` takes it as is:
 
 ```python
-xml = client.create_cii(invoice, InvoiceOptions(language=PdfLanguage.DE))
+xml = client.create_cii(invoice, InvoiceOptions(schema=CiiSchema.ZUGFERD, language=PdfLanguage.DE))
 pdf = client.embed_zugferd("my-invoice.pdf", FileUpload.xml(xml))
 ```
 
-`language` sets the default texts written into the XML, such as the payment terms. See the [create CII guide](https://www.invoicexml.com/docs/api/create/cii).
+`schema` sets the schema the XML is validated against, generic UN/CEFACT CII D16B when omitted. `language` sets the default texts written into the XML, such as the payment terms. See the [create CII guide](https://www.invoicexml.com/docs/api/create/cii).
 
 ## Create a UBL invoice
 
