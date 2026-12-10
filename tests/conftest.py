@@ -14,6 +14,7 @@ from invoicexml_zugferd_xrechnung import (
     InvoiceLine,
     ItemInformation,
     LineVatInformation,
+    PaymentAccount,
     PaymentDetails,
     PriceDetails,
     SellerParty,
@@ -43,7 +44,7 @@ def sample_invoice() -> InvoiceDocument:
             name="Beispiel Handel AG",
             postal_address=BuyerPostalAddress(line1="Marienplatz 8", city="Muenchen", post_code="80331", country="DE"),
         ),
-        payment_details=PaymentDetails(payment_account_identifier="DE89370400440532013000"),
+        payment_details=PaymentDetails(payment_accounts=[PaymentAccount(payment_account_identifier="DE89370400440532013000")]),
         lines=[
             InvoiceLine(
                 quantity=10,

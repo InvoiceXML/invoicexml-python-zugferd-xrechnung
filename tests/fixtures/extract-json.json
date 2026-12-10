@@ -23,7 +23,13 @@
       "name": "Beispiel Handel AG",
       "postalAddress": { "city": "Muenchen", "country": "DE" }
     },
-    "paymentDetails": { "paymentMeansCode": "58", "paymentAccountIdentifier": "DE89370400440532013000" },
+    "paymentDetails": {
+      "paymentMeansCode": "58",
+      "paymentAccounts": [
+        { "paymentAccountIdentifier": "DE89370400440532013000", "paymentAccountName": "Mustermann Software GmbH", "bic": "COBADEFFXXX" },
+        { "paymentAccountIdentifier": "DE02120300000000202051" }
+      ]
+    },
     "totals": { "grandTotalAmount": 2975.00, "duePayableAmount": 2975.00 },
     "vatBreakdowns": [{ "taxableAmount": 2500.00, "taxAmount": 475.00, "categoryCode": "S", "rate": 19 }],
     "lines": [

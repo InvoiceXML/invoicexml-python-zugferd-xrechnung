@@ -31,14 +31,14 @@ invoice = InvoiceDocument(
                        postal_address=SellerPostalAddress(line1="Hauptstrasse 12", city="Berlin", post_code="10115", country="DE")),
     buyer=BuyerParty(name="Beispiel Handel AG",
                      postal_address=BuyerPostalAddress(line1="Marienplatz 8", city="Muenchen", post_code="80331", country="DE")),
-    payment_details=PaymentDetails(payment_account_identifier="DE89370400440532013000"),
+    payment_details=PaymentDetails(payment_accounts=[PaymentAccount(payment_account_identifier="DE89370400440532013000")]),
     lines=[InvoiceLine(quantity=10, item=ItemInformation(name="Softwareentwicklung"),
                        price_details=PriceDetails(net_price="250.00"), vat_information=LineVatInformation(rate=19))],
 )
 Path("invoice-zugferd.pdf").write_bytes(client.create_zugferd(invoice))
 ```
 
-Totals and the VAT breakdown are calculated from the lines. The PDF is a ZUGFeRD 2.x PDF/A-3 with the EN 16931 profile and the CII XML embedded. Amounts accept `Decimal`, `int`, `float` or a numeric string, and are sent as exact JSON numbers.
+Totals and the VAT breakdown are calculated from the lines. List one or more bank accounts in `payment_accounts`; the first is the main account. The PDF is a ZUGFeRD 2.x PDF/A-3 with the EN 16931 profile and the CII XML embedded. Amounts accept `Decimal`, `int`, `float` or a numeric string, and are sent as exact JSON numbers.
 
 ## API surface
 

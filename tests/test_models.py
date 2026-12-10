@@ -13,6 +13,8 @@ from invoicexml_zugferd_xrechnung import (
     InvoiceDocument,
     InvoiceNote,
     InvoiceOptions,
+    PaymentAccount,
+    PaymentDetails,
     PdfLanguage,
     PriceDetails,
     SellerIdentifier,
@@ -73,6 +75,103 @@ def test_ubl_profile_round_trip():
 
 def test_unknown_properties_are_ignored():
     assert InvoiceDocument.from_dict({"invoiceNumber": "1", "somethingNew": True}).invoice_number == "1"
+
+
+LEGACY_KEYS = ("paymentAccountIdentifier", "paymentAccountName", "bic")
+
+
+def test_payment_accounts_are_sent_as_a_list():
+    details = PaymentDetails(payment_accounts=[
+        PaymentAccount(payment_account_identifier="DE89370400440532013000", bic="COBADEFFXXX"),
+        PaymentAccount(payment_account_identifier="DE02120300000000202051", payment_account_name="Zweitkonto"),
+    ])
+
+    assert details.to_dict() == {"paymentAccounts": [
+        {"paymentAccountIdentifier": "DE89370400440532013000", "bic": "COBADEFFXXX"},
+        {"paymentAccountIdentifier": "DE02120300000000202051", "paymentAccountName": "Zweitkonto"},
+    ]}
+
+
+def test_payment_accounts_are_read_from_json():
+    details = PaymentDetails.from_dict({"paymentAccounts": [
+        {"paymentAccountIdentifier": "DE89370400440532013000", "bic": "COBADEFFXXX"},
+        {"paymentAccountIdentifier": "DE02120300000000202051"},
+    ]})
+
+    assert details.payment_accounts == [
+        PaymentAccount(payment_account_identifier="DE89370400440532013000", bic="COBADEFFXXX"),
+        PaymentAccount(payment_account_identifier="DE02120300000000202051"),
+    ]
+
+
+def test_deprecated_constructor_keywords_fill_the_first_account():
+    with pytest.warns(DeprecationWarning) as caught:
+        details = PaymentDetails(payment_account_identifier="DE89370400440532013000", bic="COBADEFFXXX")
+
+    assert [str(w.message).split(" is ")[0] for w in caught] == [
+        "PaymentDetails.payment_account_identifier", "PaymentDetails.bic"]
+    assert all(w.filename == __file__ for w in caught)
+
+    assert details.payment_accounts == [PaymentAccount(payment_account_identifier="DE89370400440532013000",
+                                                       bic="COBADEFFXXX")]
+    sent = details.to_dict()
+    assert sent == {"paymentAccounts": [{"paymentAccountIdentifier": "DE89370400440532013000", "bic": "COBADEFFXXX"}]}
+    assert not any(key in sent for key in LEGACY_KEYS)
+
+
+def test_deprecated_constructor_keyword_updates_an_existing_first_account():
+    second = PaymentAccount(payment_account_identifier="DE02120300000000202051")
+    with pytest.warns(DeprecationWarning):
+        details = PaymentDetails(payment_accounts=[PaymentAccount(payment_account_identifier="DE1"), second], bic="COBADEFFXXX")
+
+    assert details.payment_accounts == [PaymentAccount(payment_account_identifier="DE1", bic="COBADEFFXXX"), second]
+
+
+def test_deprecated_attributes_read_the_first_account():
+    details = PaymentDetails(payment_accounts=[
+        PaymentAccount(payment_account_identifier="DE89370400440532013000", payment_account_name="Hauptkonto", bic="COBADEFFXXX"),
+        PaymentAccount(payment_account_identifier="DE02120300000000202051"),
+    ])
+
+    with pytest.warns(DeprecationWarning, match=r"PaymentDetails\.bic is deprecated; use payment_accounts\[0\]\.bic"):
+        assert details.bic == "COBADEFFXXX"
+    with pytest.warns(DeprecationWarning):
+        assert details.payment_account_identifier == "DE89370400440532013000"
+    with pytest.warns(DeprecationWarning):
+        assert details.payment_account_name == "Hauptkonto"
+    with pytest.warns(DeprecationWarning):
+        assert PaymentDetails().bic is None
+    with pytest.warns(DeprecationWarning):
+        assert PaymentDetails(payment_accounts=[]).payment_account_identifier is None
+
+
+def test_deprecated_attributes_write_the_first_account():
+    details = PaymentDetails()
+    with pytest.warns(DeprecationWarning):
+        details.payment_account_identifier = "DE89370400440532013000"
+    with pytest.warns(DeprecationWarning):
+        details.bic = "COBADEFFXXX"
+    assert details.payment_accounts == [PaymentAccount(payment_account_identifier="DE89370400440532013000",
+                                                       bic="COBADEFFXXX")]
+
+    existing = PaymentDetails(payment_accounts=[PaymentAccount(payment_account_identifier="DE1"),
+                                                PaymentAccount(payment_account_identifier="DE2")])
+    with pytest.warns(DeprecationWarning):
+        existing.payment_account_name = "Hauptkonto"
+    assert existing.payment_accounts[0].payment_account_name == "Hauptkonto"
+    assert existing.payment_accounts[1].payment_account_name is None
+    assert "paymentAccountName" not in existing.to_dict()
+    assert existing.to_dict()["paymentAccounts"][0]["paymentAccountName"] == "Hauptkonto"
+
+
+def test_setting_a_deprecated_attribute_to_none_creates_no_account():
+    details = PaymentDetails()
+    with pytest.warns(DeprecationWarning):
+        details.bic = None
+    assert details.payment_accounts is None
+    assert details.to_dict() == {}
+
+    assert PaymentDetails(bic=None).payment_accounts is None
 
 
 def test_bytes_are_base64():

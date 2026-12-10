@@ -77,6 +77,7 @@ def test_create_zugferd_posts_json_and_returns_pdf(client, stub):
     assert invoice["issueDate"] == "2026-07-25"
     assert invoice["seller"]["postalAddress"]["country"] == "DE"
     assert invoice["seller"]["postalAddress"]["postCode"] == "10115"
+    assert invoice["paymentDetails"] == {"paymentAccounts": [{"paymentAccountIdentifier": "DE89370400440532013000"}]}
     assert '"netPrice":250.00' in text(r), "decimals are sent as exact JSON numbers"
     assert '"quantity":10' in text(r)
     assert "options" not in sent
@@ -723,6 +724,10 @@ def test_extract_json_returns_the_invoice_model(client, stub):
     assert invoice.seller.identifiers[0].scheme_id == "0088"
     assert invoice.seller.electronic_address.scheme_id == "EM"
     assert invoice.payment_details.payment_means_code == "58"
+    accounts = invoice.payment_details.payment_accounts
+    assert [a.payment_account_identifier for a in accounts] == ["DE89370400440532013000", "DE02120300000000202051"]
+    assert accounts[0].bic == "COBADEFFXXX"
+    assert accounts[1].bic is None
     assert invoice.totals.grand_total_amount == Decimal("2975.00")
     assert invoice.vat_breakdowns[0].category_code == "S"
     assert invoice.lines[0].quantity == Decimal(10)
