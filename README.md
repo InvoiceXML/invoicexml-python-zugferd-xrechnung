@@ -166,6 +166,8 @@ if not result.valid:
 
 The result also carries the detected profile, the schema and Schematron verdicts, and a field report with one row per invoice field.
 
+For a ZUGFeRD PDF, the file itself is checked against PDF/A-3 as well, the file format ZUGFeRD builds on. `result.data.pdfa_valid` tells the result: `False` makes the invoice not valid, and `None` means the file was not checked. Findings with the layer `pdfa` name the PDF/A-3 rules the file breaks, for example `PDFA-6.3.2-1`.
+
 ## Validation report
 
 `validate_zugferd_report` and `validate_xrechnung_report` run the same checks and return a printable PDF report with the verdict. `validation_language` words the whole report in `en`, `de` or `fr`:
